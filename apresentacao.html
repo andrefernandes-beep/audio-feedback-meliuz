@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback por Áudio — Méliuz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cinza01: #2A2A2A;
+      --cinza02: #767676;
+      --cinza03: #B0B0B0;
+      --cinza06: #F4F4F4;
+      --branco:  #FFFFFF;
+      --rosa03:  #FD9CBF;
+      --rosa04:  #FFC1D8;
+      --rosa06:  #FFE8F2;
+      --azul:    #027FAC;
+      --verde:   #4CAF50;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: #1a1a1a;
+      overflow: hidden;
+    }
+
+    /* ── Deck ── */
+    .deck {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── Slide ── */
+    .slide {
+      position: absolute;
+      width: 960px; height: 540px;
+      border-radius: 20px;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    }
+    .slide.active { display: flex; }
+
+    /* ── Nav ── */
+    .nav {
+      position: fixed; bottom: 32px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; align-items: center; gap: 16px;
+      z-index: 100;
+    }
+    .nav-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,0.15); border: none;
+      color: #fff; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.28); }
+    .nav-btn:disabled { opacity: 0.3; cursor: default; }
+    .nav-counter {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 600;
+      color: rgba(255,255,255,0.6);
+      min-width: 48px; text-align: center;
+    }
+
+    /* ── Dot indicators ── */
+    .dots {
+      position: fixed; bottom: 88px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 6px;
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 3px;
+      background: rgba(255,255,255,0.25);
+      transition: all 0.3s;
+    }
+    .dot.active {
+      width: 20px;
+      background: rgba(255,255,255,0.8);
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 1 — CAPA
+    ───────────────────────────────────── */
+    .s1 { background: var(--cinza01); }
+    .s1 .tag {
+      display: inline-block;
+      background: var(--rosa04);
+      color: var(--cinza01);
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 20px;
+      margin-bottom: 28px;
+    }
+    .s1 .title {
+      font-size: 60px; font-weight: 800;
+      color: var(--branco); line-height: 1.05;
+      letter-spacing: -2px; margin-bottom: 20px;
+    }
+    .s1 .title span { color: var(--rosa03); }
+    .s1 .sub {
+      font-size: 18px; color: var(--cinza03);
+      font-weight: 400; line-height: 1.5;
+    }
+    .s1-body {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: center; padding: 64px 72px;
+    }
+    .s1-footer {
+      padding: 24px 72px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .s1-footer .brand {
+      font-size: 18px; font-weight: 800;
+      color: var(--branco); letter-spacing: -0.5px;
+    }
+    .s1-footer .brand span { color: var(--rosa03); }
+    .s1-footer .date {
+      font-size: 13px; color: var(--cinza02);
+    }
+    .s1-deco {
+      position: absolute; right: -60px; top: -60px;
+      width: 380px; height: 380px; border-radius: 50%;
+      background: var(--rosa04); opacity: 0.08;
+    }
+    .s1-deco2 {
+      position: absolute; right: 60px; bottom: -100px;
+      width: 240px; height: 240px; border-radius: 50%;
+      background: var(--rosa03); opacity: 0.06;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 2 — PROBLEMA
+    ───────────────────────────────────── */
+    .s2 { background: var(--branco); }
+    .slide-header {
+      padding: 40px 64px 0;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .slide-label {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--cinza02);
+    }
+    .slide-label-dot {
+      width: 6px; height: 6px; border-radius: 3px;
+      background: var(--rosa03);
+    }
+    .slide-body {
+      flex: 1; padding: 32px 64px 48px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .slide-title {
+      font-size: 40px; font-weight: 800;
+      color: var(--cinza01); line-height: 1.1;
+      letter-spacing: -1.5px; margin-bottom: 36px;
+    }
+    .slide-title span { color: var(--rosa03); }
+
+    .stat-row {
+      display: flex; gap: 20px;
+    }
+    .stat-card {
+      flex: 1; background: var(--cinza06);
+      border-radius: 16px; padding: 24px 28px;
+    }
+    .stat-card .num {
+      font-size: 48px; font-weight: 800;
+      color: var(--cinza01); letter-spacing: -2px;
+      line-height: 1;
+    }
+    .stat-card .num span { color: var(--rosa03); }
+    .stat-card .desc {
+      font-size: 13px; color: var(--cinza02);
+      margin-top: 8px; line-height: 1.4;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 3 — SOLUÇÃO
+    ───────────────────────────────────── */
+    .s3 { background: var(--cinza01); }
+    .s3 .slide-title { color: var(--branco); }
+    .s3 .slide-label { color: rgba(255,255,255,0.4); }
+
+    .steps {
+      display: flex; gap: 12px;
+    }
+    .step {
+      flex: 1; background: rgba(255,255,255,0.06);
+      border-radius: 16px; padding: 24px 20px;
+      position: relative;
+    }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--rosa04);
+      color: var(--cinza01);
+      font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .step-title {
+      font-size: 14px; font-weight: 700;
+      color: var(--branco); margin-bottom: 8px;
+    }
+    .step-desc {
+      font-size: 12px; color: rgba(255,255,255,0.45);
+      line-height: 1.5;
+    }
+    .step-arrow {
+      position: absolute; right: -14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--cinza02); font-size: 16px;
+      z-index: 1;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 4 — POR QUE ÁUDIO
+    ───────────────────────────────────── */
+    .s4 { background: var(--rosa06); }
+    .s4 .slide-title { color: var(--cinza01); }
+
+    .benefit-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .benefit-card {
+      background: var(--branco);
+      border-radius: 16px; padding: 22px 24px;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .benefit-icon {
+      font-size: 28px; flex-shrink: 0; line-height: 1;
+    }
+    .benefit-title {
+      font-size: 15px; font-weight: 700;
+      color: var(--cinza01); margin-bottom: 4px;
+    }
+    .benefit-desc {
+      font-size: 12px; color: var(--cinza02); line-height: 1.5;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 5 — PERSONAS
+    ───────────────────────────────────── */
+    .s5 { background: var(--branco); }
+
+    .persona-row {
+      display: flex; gap: 16px;
+    }
+    .persona-card {
+      flex: 1; border-radius: 16px; padding: 24px;
+      border: 2px solid var(--cinza06);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .persona-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .persona-name {
+      font-size: 16px; font-weight: 700; color: var(--cinza01);
+    }
+    .persona-role {
+      font-size: 11px; font-weight: 600; color: var(--cinza02);
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .persona-quote {
+      font-size: 13px; color: var(--cinza02);
+      line-height: 1.5; font-style: italic;
+      border-left: 3px solid var(--rosa04);
+      padding-left: 12px;
+    }
+    .persona-tag {
+      display: inline-block;
+      font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 20px;
+      background: var(--cinza06); color: var(--cinza01);
+      width: fit-content;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 6 — FLUXO
+    ───────────────────────────────────── */
+    .s6 { background: var(--cinza01); }
+    .s6 .slide-title { color: var(--branco); }
+    .s6 .slide-label { color: rgba(255,255,255,0.4); }
+
+    .flow {
+      display: flex; gap: 0; align-items: stretch;
+    }
+    .flow-step {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 10px;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute; right: -10px; top: 20px;
+      color: var(--cinza02); font-size: 16px;
+    }
+    .flow-circle {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .flow-circle.active-step { background: var(--rosa04); }
+    .flow-label {
+      font-size: 11px; font-weight: 600;
+      color: rgba(255,255,255,0.6);
+      text-align: center; line-height: 1.3;
+    }
+    .flow-note {
+      font-size: 10px; color: rgba(255,255,255,0.3);
+      text-align: center; line-height: 1.3;
+    }
+
+    .flow-detail {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-top: 8px;
+    }
+    .flow-detail-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .flow-detail-card .fdc-title {
+      font-size: 12px; font-weight: 700;
+      color: var(--branco); margin-bottom: 4px;
+    }
+    .flow-detail-card .fdc-desc {
+      font-size: 11px; color: rgba(255,255,255,0.4);
+      line-height: 1.4;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 7 — MÉTRICAS
+    ───────────────────────────────────── */
+    .s7 { background: var(--branco); }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+    }
+    .kpi-card {
+      border-radius: 16px; padding: 22px 24px;
+      background: var(--cinza06);
+    }
+    .kpi-card.highlight {
+      background: var(--cinza01); color: var(--branco);
+    }
+    .kpi-from {
+      font-size: 11px; font-weight: 600;
+      color: var(--cinza02); text-transform: uppercase;
+      letter-spacing: 0.5px; margin-bottom: 4px;
+    }
+    .kpi-card.highlight .kpi-from { color: rgba(255,255,255,0.4); }
+    .kpi-value {
+      font-size: 36px; font-weight: 800;
+      color: var(--cinza01); letter-spacing: -1.5px;
+      line-height: 1;
+    }
+    .kpi-card.highlight .kpi-value { color: var(--rosa04); }
+    .kpi-label {
+      font-size: 12px; color: var(--cinza02);
+      margin-top: 6px; line-height: 1.4;
+    }
+    .kpi-card.highlight .kpi-label { color: rgba(255,255,255,0.5); }
+    .kpi-arrow {
+      font-size: 18px; color: var(--verde);
+      margin-bottom: 2px;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 8 — LGPD
+    ───────────────────────────────────── */
+    .s8 { background: var(--rosa06); }
+    .s8 .slide-title { color: var(--cinza01); }
+
+    .lgpd-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .lgpd-card {
+      background: var(--branco);
+      border-radius: 16px; padding: 22px 24px;
+    }
+    .lgpd-card-title {
+      font-size: 13px; font-weight: 700;
+      color: var(--cinza01); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .lgpd-card-title .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--rosa03); flex-shrink: 0;
+    }
+    .lgpd-list {
+      list-style: none; display: flex;
+      flex-direction: column; gap: 6px;
+    }
+    .lgpd-list li {
+      font-size: 12px; color: var(--cinza02);
+      line-height: 1.4; padding-left: 14px;
+      position: relative;
+    }
+    .lgpd-list li::before {
+      content: '—';
+      position: absolute; left: 0;
+      color: var(--cinza03);
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 9 — ROADMAP
+    ───────────────────────────────────── */
+    .s9 { background: var(--cinza01); }
+    .s9 .slide-title { color: var(--branco); }
+    .s9 .slide-label { color: rgba(255,255,255,0.4); }
+
+    .roadmap {
+      display: flex; gap: 16px;
+    }
+    .phase {
+      flex: 1; border-radius: 16px; padding: 22px 20px;
+    }
+    .phase-1 { background: rgba(255,193,216,0.12); }
+    .phase-2 { background: rgba(255,193,216,0.07); }
+    .phase-3 { background: rgba(255,193,216,0.04); }
+    .phase-tag {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--rosa04); margin-bottom: 10px;
+    }
+    .phase-title {
+      font-size: 16px; font-weight: 700;
+      color: var(--branco); margin-bottom: 4px;
+    }
+    .phase-weeks {
+      font-size: 11px; color: rgba(255,255,255,0.3);
+      margin-bottom: 16px;
+    }
+    .phase-items {
+      list-style: none; display: flex;
+      flex-direction: column; gap: 8px;
+    }
+    .phase-items li {
+      font-size: 12px; color: rgba(255,255,255,0.55);
+      padding-left: 16px; position: relative; line-height: 1.3;
+    }
+    .phase-items li::before {
+      content: '·';
+      position: absolute; left: 4px;
+      color: var(--rosa04); font-size: 18px;
+      line-height: 0.9;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 10 — ENTREGÁVEIS
+    ───────────────────────────────────── */
+    .s10 { background: var(--branco); }
+
+    .deliverable-row {
+      display: flex; gap: 14px;
+    }
+    .deliverable-card {
+      flex: 1; border-radius: 16px; padding: 24px;
+      background: var(--cinza06);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .deliverable-icon {
+      font-size: 32px; line-height: 1;
+    }
+    .deliverable-title {
+      font-size: 16px; font-weight: 700; color: var(--cinza01);
+    }
+    .deliverable-desc {
+      font-size: 12px; color: var(--cinza02); line-height: 1.5;
+      flex: 1;
+    }
+    .deliverable-tag {
+      font-size: 11px; font-weight: 700;
+      color: var(--cinza01); background: var(--rosa04);
+      padding: 4px 10px; border-radius: 20px;
+      width: fit-content;
+    }
+
+    /* ─────────────────────────────────────
+       SLIDE 11 — ENCERRAMENTO
+    ───────────────────────────────────── */
+    .s11 { background: var(--cinza01); }
+    .s11-body {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 64px; text-align: center; gap: 24px;
+    }
+    .s11 .big {
+      font-size: 72px; font-weight: 800;
+      color: var(--branco); letter-spacing: -3px; line-height: 1;
+    }
+    .s11 .big span { color: var(--rosa03); }
+    .s11 .sub {
+      font-size: 18px; color: var(--cinza02);
+      max-width: 480px; line-height: 1.5;
+    }
+    .s11 .cta {
+      margin-top: 8px;
+      background: var(--rosa04); color: var(--cinza01);
+      font-size: 15px; font-weight: 700;
+      padding: 14px 32px; border-radius: 14px;
+      border: none; cursor: default;
+    }
+    .s11-deco {
+      position: absolute; left: -80px; bottom: -80px;
+      width: 320px; height: 320px; border-radius: 50%;
+      background: var(--rosa04); opacity: 0.06;
+    }
+  </style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- ══ SLIDE 1 — CAPA ══════════════════════════════════════ -->
+  <div class="slide s1 active">
+    <div class="s1-deco"></div>
+    <div class="s1-deco2"></div>
+    <div class="s1-body">
+      <div class="tag">Proposta de produto · 2026</div>
+      <div class="title">Feedback<br>por <span>Áudio</span></div>
+      <div class="sub">Uma nova forma de ouvir o usuário —<br>literalmente.</div>
+    </div>
+    <div class="s1-footer">
+      <div class="brand">méliuz<span>.</span></div>
+      <div class="date">Time de Design de Produto · Março 2026</div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 2 — PROBLEMA ══════════════════════════════════ -->
+  <div class="slide s2">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">O problema</div>
+    </div>
+    <div class="slide-body">
+      <div class="slide-title">Não sabemos o que<br><span>os usuários sentem</span></div>
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="num"><span>&lt;5</span>%</div>
+          <div class="desc">Taxa de resposta aos formulários de feedback atuais</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">3–5<span>×</span></div>
+          <div class="desc">Mais lento digitar do que falar num celular</div>
+        </div>
+        <div class="stat-card">
+          <div class="num"><span>0</span></div>
+          <div class="desc">Contexto e emoção capturados por campos de estrelas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3 — SOLUÇÃO ════════════════════════════════════ -->
+  <div class="slide s3">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">A solução</div>
+    </div>
+    <div class="slide-body">
+      <div class="slide-title" style="color:var(--branco)">O usuário fala.<br>A IA transcreve.<br>O produto evolui.</div>
+      <div class="steps">
+        <div class="flow-step" style="flex:1">
+          <div class="flow-circle active-step">🎙️</div>
+          <div class="flow-label" style="color:var(--branco)">Grava áudio</div>
+          <div class="flow-note">até 1 minuto</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step" style="flex:1">
+          <div class="flow-circle active-step">✨</div>
+          <div class="flow-label" style="color:var(--branco)">IA transcreve</div>
+          <div class="flow-note">Whisper OpenAI</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step" style="flex:1">
+          <div class="flow-circle active-step">✅</div>
+          <div class="flow-label" style="color:var(--branco)">Revisa e envia</div>
+          <div class="flow-note">confirma o texto</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step" style="flex:1">
+          <div class="flow-circle active-step">📊</div>
+          <div class="flow-label" style="color:var(--branco)">Time analisa</div>
+          <div class="flow-note">insights em minutos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4 — POR QUE ÁUDIO ═════════════════════════════ -->
+  <div class="slide s4">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">Por que áudio?</div>
+    </div>
+    <div class="slide-body">
+      <div class="slide-title">Falar é mais natural<br><span>do que digitar</span></div>
+      <div class="benefit-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon">⚡</div>
+          <div>
+            <div class="benefit-title">Menos fricção, mais volume</div>
+            <div class="benefit-desc">Falar é 3–5× mais rápido que digitar no celular. Um usuário que não escreveria nada fala 30 segundos facilmente.</div>
+          </div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🗣️</div>
+          <div>
+            <div class="benefit-title">Contexto rico</div>
+            <div class="benefit-desc">No áudio, os usuários narram situações completas. Isso nunca aparece em formulários de 1 a 5 estrelas.</div>
+          </div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">❤️</div>
+          <div>
+            <div class="benefit-title">Emoção detectável</div>
+            <div class="benefit-desc">Tom, ritmo e escolha de palavras revelam satisfação ou frustração de forma muito mais fiel que uma nota.</div>
+          </div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🤖</div>
+          <div>
+            <div class="benefit-title">Análise em escala</div>
+            <div class="benefit-desc">A transcrição automática transforma centenas de áudios em texto analisável sem esforço manual.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5 — PERSONAS ═══════════════════════════════════ -->
+  <div class="slide s5">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">Quem vai usar</div>
+    </div>
+    <div class="slide-body">
+      <div class="slide-title">3 <span>personas</span></div>
+      <div class="persona-row">
+        <div class="persona-card">
+          <div class="persona-avatar" style="background:#FFE8F2">🧑‍💼</div>
+          <div>
+            <div class="persona-name">Rafael, 34</div>
+            <div class="persona-role">Autônomo · Usuário ativo</div>
+          </div>
+          <div class="persona-quote">"Se puder mandar um áudio rápido, mando. Ficar digitando no celular é chato demais."</div>
+          <div class="persona-tag">Alta intenção, baixa paciência</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-avatar" style="background:#FFF3E0">👩‍🏫</div>
+          <div>
+            <div class="persona-name">Carla, 52</div>
+            <div class="persona-role">Professora · Usuária do cartão</div>
+          </div>
+          <div class="persona-quote">"Eu sei falar o que aconteceu, só não sei escrever de um jeito organizado."</div>
+          <div class="persona-tag">Familiar com WhatsApp</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-avatar" style="background:#E3F2FD">👨‍💻</div>
+          <div>
+            <div class="persona-name">Lucas, 26</div>
+            <div class="persona-role">Dev · Heavy user</div>
+          </div>
+          <div class="persona-quote">"Tenho muito a falar mas digitar é lento. Se eu puder rever o texto antes, uso sempre."</div>
+          <div class="persona-tag">Quer revisar antes de enviar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6 — FLUXO ══════════════════════════════════════ -->
+  <div class="slide s6">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">O fluxo</div>
+    </div>
+    <div class="slide-body" style="gap:20px">
+      <div class="slide-title" style="color:var(--branco);margin-bottom:0">7 telas. 1 minuto.<br><span style="color:var(--rosa04)">Fluxo completo.</span></div>
+      <div class="flow" style="justify-content:space-between">
+        <div class="flow-step"><div class="flow-circle">📋</div><div class="flow-label">Consentimento<br>LGPD</div><div class="step-arrow">→</div></div>
+        <div class="flow-step"><div class="flow-circle active-step">🎙️</div><div class="flow-label">Gravar<br>áudio</div><div class="step-arrow">→</div></div>
+        <div class="flow-step"><div class="flow-circle">✨</div><div class="flow-label">Transcri-<br>ção IA</div><div class="step-arrow">→</div></div>
+        <div class="flow-step"><div class="flow-circle">👁️</div><div class="flow-label">Revisar<br>texto</div><div class="step-arrow">→</div></div>
+        <div class="flow-step"><div class="flow-circle">📤</div><div class="flow-label">Enviar<br>feedback</div><div class="step-arrow">→</div></div>
+        <div class="flow-step"><div class="flow-circle active-step">✅</div><div class="flow-label">Obrigado!<br>Fechar</div></div>
+      </div>
+      <div class="flow-detail">
+        <div class="flow-detail-card">
+          <div class="fdc-title">⚠️ Se transcrição falhar</div>
+          <div class="fdc-desc">Usuário pode enviar só o áudio. Sem bloquear o fluxo.</div>
+        </div>
+        <div class="flow-detail-card">
+          <div class="fdc-title">🔄 Se quiser regravar</div>
+          <div class="fdc-desc">Botão disponível em qualquer estado. Confirma antes de descartar.</div>
+        </div>
+        <div class="flow-detail-card">
+          <div class="fdc-title">🎙️ Se negar microfone</div>
+          <div class="fdc-desc">Instrução clara + link direto para Configurações do celular.</div>
+        </div>
+        <div class="flow-detail-card">
+          <div class="fdc-title">📶 Se cair a internet</div>
+          <div class="fdc-desc">Retry automático 3 vezes. Mensagem de erro amigável se persistir.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 7 — MÉTRICAS ════════════════════════════════════ -->
+  <div class="slide s7">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">Métricas de sucesso</div>
+    </div>
+    <div class="slide-body">
+      <div class="slide-title">Como vamos<br><span>medir o impacto</span></div>
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-from">Taxa de resposta</div>
+          <div class="kpi-arrow">↑</div>
+          <div class="kpi-value">20%</div>
+          <div class="kpi-label">Meta em 90 dias<br>(hoje: &lt;5%)</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-from">Feedbacks/semana</div>
+          <div class="kpi-arrow">↑</div>
+          <div class="kpi-value">500+</div>
+          <div class="kpi-label">Meta após rollout<br>(hoje: próximo de zero)</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-from">Conclusão do fluxo</div>
+          <div class="kpi-arrow">↑</div>
+          <div class="kpi-value">70%</div>
+          <div class="kpi-label">Iniciou e enviou<br>até o fim</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-from">Acurácia pt-BR</div>
+          <div class="kpi-value" style="font-size:28px">≥90%</div>
+          <div class="kpi-label">Transcrição correta<br>avaliada manualmente</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-from">NPS da feature</div>
+          <div class="kpi-value" style="font-size:28px">≥40</div>
+          <div class="kpi-label">Satisfação com a<br>experiência de feedback</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-from">Duração média</div>
+          <div class="kpi-value" style="font-size:28px">25s+</div>
+          <div class="kpi-label">Indica feedback<br>rico e completo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 8 — LGPD ═══════════════════════════════════════ -->
+  <div class="slide s8">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">Privacidade e LGPD</div>
+    </div>
+    <div class="slide-body">
+      <div class="slide-title">Feito para ser<br><span>confiável</span></div>
+      <div class="lgpd-grid">
+        <div class="lgpd-card">
+          <div class="lgpd-card-title"><div class="dot"></div>Consentimento explícito</div>
+          <ul class="lgpd-list">
+            <li>Tela de aceite antes da primeira gravação</li>
+            <li>Explica o que é coletado e para quê</li>
+            <li>Link para política de privacidade</li>
+            <li>Usuário pode revogar nas configurações</li>
+          </ul>
+        </div>
+        <div class="lgpd-card">
+          <div class="lgpd-card-title"><div class="dot"></div>Retenção dos dados</div>
+          <ul class="lgpd-list">
+            <li>Áudios: deletados após 12 meses</li>
+            <li>Transcrições: deletadas após 24 meses</li>
+            <li>Exclusão sob demanda em até 15 dias úteis</li>
+            <li>Registro de consentimento mantido (obrig. legal)</li>
+          </ul>
+        </div>
+        <div class="lgpd-card">
+          <div class="lgpd-card-title"><div class="dot"></div>Segurança</div>
+          <ul class="lgpd-list">
+            <li>Tráfego obrigatório via HTTPS</li>
+            <li>Chave da API nunca no app — apenas no servidor</li>
+            <li>Áudios em bucket privado criptografado</li>
+            <li>IP armazenado apenas como hash</li>
+          </ul>
+        </div>
+        <div class="lgpd-card">
+          <div class="lgpd-card-title"><div class="dot"></div>Acesso aos dados</div>
+          <ul class="lgpd-list">
+            <li>Apenas PM, Pesquisa e Data (acesso justificado)</li>
+            <li>Controle de acesso por função (RBAC)</li>
+            <li>Auditoria de quem consultou o quê</li>
+            <li>Revisão jurídica antes do lançamento</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 9 — ROADMAP ════════════════════════════════════ -->
+  <div class="slide s9">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">Roadmap</div>
+    </div>
+    <div class="slide-body">
+      <div class="slide-title" style="color:var(--branco);margin-bottom:24px">De hoje ao rollout<br><span style="color:var(--rosa04)">em 8 semanas</span></div>
+      <div class="roadmap">
+        <div class="phase phase-1">
+          <div class="phase-tag">Fase 1</div>
+          <div class="phase-title">Pré-lançamento</div>
+          <div class="phase-weeks">Semanas 1–4</div>
+          <ul class="phase-items">
+            <li>Revisão jurídica LGPD</li>
+            <li>Implementação mobile e backend</li>
+            <li>Testes internos com o time</li>
+            <li>QA em iOS e Android</li>
+          </ul>
+        </div>
+        <div class="phase phase-2">
+          <div class="phase-tag">Fase 2</div>
+          <div class="phase-title">Beta fechado</div>
+          <div class="phase-weeks">Semanas 5–6</div>
+          <ul class="phase-items">
+            <li>Rollout para 5% da base</li>
+            <li>Monitoramento de erros</li>
+            <li>Avaliação manual de 100 transcrições</li>
+            <li>Coleta de NPS da feature</li>
+          </ul>
+        </div>
+        <div class="phase phase-3">
+          <div class="phase-tag">Fase 3</div>
+          <div class="phase-title">Rollout geral</div>
+          <div class="phase-weeks">Semanas 7–10</div>
+          <ul class="phase-items">
+            <li>Ajustes pós-beta</li>
+            <li>Rollout para 100% da base</li>
+            <li>Comunicação de lançamento</li>
+            <li>Dashboard de análise de feedbacks</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 10 — ENTREGÁVEIS ═══════════════════════════════ -->
+  <div class="slide s10">
+    <div class="slide-header">
+      <div class="slide-label-dot"></div>
+      <div class="slide-label">O que já está pronto</div>
+    </div>
+    <div class="slide-body">
+      <div class="slide-title">Tudo que o time<br><span>precisa para começar</span></div>
+      <div class="deliverable-row">
+        <div class="deliverable-card">
+          <div class="deliverable-icon">📱</div>
+          <div class="deliverable-title">Código React Native</div>
+          <div class="deliverable-desc">Componentes, hooks e serviços prontos para integrar ao app. TypeScript completo, comentado em português. Cobre todos os estados e erros.</div>
+          <div class="deliverable-tag">Para Engenharia Mobile</div>
+        </div>
+        <div class="deliverable-card">
+          <div class="deliverable-icon">📄</div>
+          <div class="deliverable-title">PRD completo</div>
+          <div class="deliverable-desc">Personas, casos de uso, requisitos funcionais e não-funcionais, fluxo detalhado, KPIs, riscos, roadmap e próximos passos.</div>
+          <div class="deliverable-tag">Para PM e Stakeholders</div>
+        </div>
+        <div class="deliverable-card">
+          <div class="deliverable-icon">🔧</div>
+          <div class="deliverable-title">Documentação técnica</div>
+          <div class="deliverable-desc">Arquitetura, stack, instalação, endpoints de backend, schema do banco, LGPD, testes sugeridos e 10 decisões em aberto.</div>
+          <div class="deliverable-tag">Para Engenharia Backend</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 11 — ENCERRAMENTO ══════════════════════════════ -->
+  <div class="slide s11">
+    <div class="s11-deco"></div>
+    <div class="s11-body">
+      <div class="big">Próximo<br><span>passo?</span></div>
+      <div class="sub">Alinhar com PM, jurídico e engenharia para dar o kick-off na Fase 1.</div>
+      <div class="cta">Vamos construir? 🚀</div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ── Navigation ── -->
+<div class="dots" id="dots"></div>
+<div class="nav">
+  <button class="nav-btn" id="prev" onclick="navegar(-1)">←</button>
+  <span class="nav-counter" id="counter">1 / 11</span>
+  <button class="nav-btn" id="next" onclick="navegar(1)">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const total = slides.length;
+  let atual = 0;
+
+  // Criar dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => irPara(i);
+    d.style.cursor = 'pointer';
+    dotsEl.appendChild(d);
+  });
+
+  function irPara(n) {
+    slides[atual].classList.remove('active');
+    dotsEl.children[atual].classList.remove('active');
+    atual = Math.max(0, Math.min(total - 1, n));
+    slides[atual].classList.add('active');
+    dotsEl.children[atual].classList.add('active');
+    counter.textContent = `${atual + 1} / ${total}`;
+    document.getElementById('prev').disabled = atual === 0;
+    document.getElementById('next').disabled = atual === total - 1;
+  }
+
+  function navegar(dir) { irPara(atual + dir); }
+
+  // Teclado
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navegar(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navegar(-1);
+  });
+
+  irPara(0);
+</script>
+</body>
+</html>

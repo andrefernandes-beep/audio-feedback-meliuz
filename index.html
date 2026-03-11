@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Feedback</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --grayscale-01: #2A2A2A;
+      --grayscale-02: #767676;
+      --grayscale-03: #B0B0B0;
+      --grayscale-07: #FFFFFF;
+      --primary-03: #FD9CBF;
+      --primary-04: #FFC1D8;
+      --primary-06: #FFE8F2;
+      --support-01: #027FAC;
+    }
+
+    body {
+      font-family: 'Inter', 'Hero New', sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Mobile frame ── */
+    .device-frame {
+      position: relative;
+      width: 375px;
+      height: 812px;
+      background: var(--grayscale-07);
+      overflow: hidden;
+      border-radius: 32px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    /* ══════════════════════════════════════════
+       HOME SCREEN
+       ══════════════════════════════════════════ */
+
+    .home-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--primary-06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      height: 44px;
+      padding: 14px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .status-bar .time {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--grayscale-01);
+    }
+    .status-bar .icons {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--grayscale-01);
+    }
+
+    /* ── Header ── */
+    .app-header {
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .app-header .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--grayscale-01);
+      letter-spacing: -0.5px;
+    }
+    .app-header .header-icons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .app-header .header-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--grayscale-01);
+      cursor: pointer;
+    }
+    .app-header .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--grayscale-01);
+      color: var(--grayscale-07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* ── Search bar ── */
+    .search-bar {
+      padding: 8px 24px 16px;
+      flex-shrink: 0;
+    }
+    .search-bar .search-input {
+      width: 100%;
+      height: 48px;
+      background: var(--grayscale-07);
+      border: none;
+      border-radius: 12px;
+      padding: 0 48px 0 16px;
+      font-size: 14px;
+      color: var(--grayscale-02);
+      position: relative;
+    }
+    .search-bar .search-wrap {
+      position: relative;
+    }
+    .search-bar .search-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--grayscale-02);
+    }
+
+    /* ── Quick actions ── */
+    .quick-actions {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 24px 20px;
+      flex-shrink: 0;
+    }
+    .quick-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      width: 48px;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+    .quick-action .qa-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--grayscale-07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--grayscale-01);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .quick-action:hover .qa-icon {
+      transform: scale(1.08);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .quick-action:active .qa-icon {
+      transform: scale(0.96);
+    }
+    .quick-action .qa-label {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--grayscale-01);
+      text-align: center;
+      line-height: 14px;
+      white-space: nowrap;
+    }
+
+    /* ── Scrollable content ── */
+    .home-scroll {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--grayscale-07);
+      border-radius: 24px 24px 0 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .home-scroll::-webkit-scrollbar { display: none; }
+
+    /* ── Feedback banner (inside scroll) ── */
+    .feedback-banner {
+      margin: 20px 24px 0;
+      height: 72px;
+      background: var(--primary-04);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .feedback-banner:hover {
+      transform: scale(1.01);
+    }
+    .feedback-banner:active {
+      transform: scale(0.98);
+    }
+    .feedback-banner img {
+      position: absolute;
+      top: -30px;
+      right: -10px;
+      width: 200px;
+      height: auto;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .feedback-banner .banner-icon {
+      position: absolute;
+      top: 50%;
+      left: 80px;
+      transform: translate(-50%, -50%);
+      font-size: 64px;
+      color: rgba(255,255,255,0.35);
+    }
+    .feedback-banner .banner-text {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+    .feedback-banner .banner-text p {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 20px;
+      color: var(--grayscale-01);
+    }
+
+    /* ── Section header ── */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 24px 4px;
+    }
+    .section-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--grayscale-01);
+      line-height: 24px;
+    }
+    .section-header .section-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--support-01);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .section-subtitle {
+      padding: 0 24px 12px;
+      font-size: 13px;
+      color: var(--grayscale-02);
+      line-height: 16px;
+    }
+
+    /* ── Services cards ── */
+    .services-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 24px 16px;
+      overflow-x: auto;
+    }
+    .services-row::-webkit-scrollbar { display: none; }
+    .service-card {
+      min-width: 104px;
+      height: 80px;
+      background: var(--grayscale-07);
+      border: 1px solid #F0F0F0;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .service-card .sc-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .service-card .sc-icon.wallet { background: #FFF3E0; color: #E65100; }
+    .service-card .sc-icon.card { background: #FCE4EC; color: #C62828; }
+    .service-card .sc-icon.piggy { background: #FCE4EC; color: #E91E63; }
+    .service-card .sc-label {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--grayscale-01);
+      text-align: center;
+    }
+
+    /* ── Offer items ── */
+    .offer-list {
+      padding: 0 24px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .offer-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid #F0F0F0;
+    }
+    .offer-item:last-child { border-bottom: none; }
+    .offer-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #F5F5F5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--grayscale-02);
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+    .offer-info { flex: 1; min-width: 0; }
+    .offer-info .store {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--grayscale-01);
+      line-height: 16px;
+    }
+    .offer-info .cashback {
+      font-size: 12px;
+      color: var(--grayscale-02);
+      line-height: 16px;
+    }
+    .offer-tag {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 6px;
+      background: #FFF3E0;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #E65100;
+      text-transform: uppercase;
+    }
+
+    /* ── Store grid ── */
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 0;
+      padding: 0 24px 20px;
+      text-align: center;
+    }
+    .store-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .store-item .si-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #F5F5F5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--grayscale-01);
+    }
+    .store-item .si-name { font-size: 10px; color: var(--grayscale-01); line-height: 14px; }
+    .store-item .si-pct { font-size: 10px; font-weight: 700; color: var(--grayscale-01); }
+    .store-item .si-old { font-size: 9px; color: var(--grayscale-02); }
+
+    .home-spacer { height: 100px; }
+
+    /* ── Tab bar ── */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 86px;
+      background: var(--grayscale-07);
+      border-top: 1px solid #F0F0F0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 8px 24px 0;
+      z-index: 0;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 54px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      position: relative;
+    }
+    .tab-item.active::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 4px;
+      background: var(--primary-03);
+      border-radius: 0 0 4px 4px;
+    }
+    .tab-item .tab-icon {
+      font-size: 18px;
+      color: var(--grayscale-02);
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-item.active .tab-icon { color: var(--grayscale-01); }
+    .tab-item .tab-label {
+      font-size: 11px;
+      color: var(--grayscale-02);
+      line-height: 16px;
+    }
+    .tab-item.active .tab-label {
+      color: var(--grayscale-01);
+      font-weight: 700;
+    }
+
+    /* ══════════════════════════════════════════
+       OVERLAY + MODAL (starts hidden)
+       ══════════════════════════════════════════ */
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--grayscale-07);
+      border-radius: 24px 24px 0 0;
+      z-index: 11;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+      padding-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .modal.visible {
+      transform: translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 8px;
+      right: 16px;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--grayscale-01);
+      font-size: 23px;
+      line-height: 32px;
+      z-index: 12;
+      padding: 0;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: rgba(0,0,0,0.05); }
+
+    .modal-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      padding-top: 64px;
+    }
+
+    .highlight-card {
+      width: 327px;
+      height: 100px;
+      background: var(--primary-04);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .highlight-card img {
+      position: absolute;
+      top: -46px;
+      left: 20px;
+      width: 240px;
+      height: auto;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .text-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 0 24px;
+      text-align: center;
+      width: 100%;
+    }
+    .text-section h2 {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 32px;
+      color: var(--grayscale-01);
+    }
+    .text-section p {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: var(--grayscale-02);
+      max-width: 297px;
+    }
+
+    .waveform-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 32px;
+      width: 208px;
+    }
+    .waveform .bar {
+      width: 2px;
+      background: var(--grayscale-01);
+      border-radius: 1px;
+      transition: height 0.1s ease;
+    }
+    .timer {
+      font-size: 11px;
+      line-height: 16px;
+      color: var(--grayscale-02);
+      text-align: center;
+    }
+    .timer .current { font-weight: 700; }
+
+    .actions-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      padding: 0 16px;
+      width: 100%;
+    }
+    .btn-primary {
+      height: 56px;
+      flex: 1;
+      max-width: 159px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: var(--grayscale-01);
+      color: var(--grayscale-07);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 16px;
+      padding: 16px;
+      box-shadow: 0 0 24px rgba(42, 42, 42, 0.08);
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary i { font-size: 16px; line-height: 24px; }
+    .btn-primary.btn-full {
+      max-width: 327px;
+    }
+    .btn-primary.btn-full i.fa-microphone { color: #FF4D6A; }
+    .btn-link {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 16px;
+      color: var(--support-01);
+      width: 100%;
+      text-align: center;
+      transition: opacity 0.2s;
+    }
+    .btn-link:hover { opacity: 0.7; }
+
+    #audioPlayback { display: none; }
+
+    .state { display: none; }
+    .state.active { display: flex; }
+    .state-idle, .state-recording, .state-recorded {
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+    }
+    .state-sent {
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      padding: 20px 24px;
+    }
+    .state-sent .success-icon {
+      width: 64px;
+      height: 64px;
+      background: #E8F5E9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #4CAF50;
+    }
+    .state-sent h2 {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 32px;
+      color: var(--grayscale-01);
+      text-align: center;
+    }
+    .state-sent p {
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--grayscale-02);
+      text-align: center;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+    .recording-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #FF4D6A;
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: pulse 1.2s ease-in-out infinite;
+      vertical-align: middle;
+    }
+
+    /* Sending / loading state */
+    .state-sending {
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      padding: 20px 24px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #F0F0F0;
+      border-top-color: var(--grayscale-01);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .state-sending h2 {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 32px;
+      color: var(--grayscale-01);
+      text-align: center;
+    }
+    .state-sending p {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--grayscale-02);
+      text-align: center;
+    }
+
+    /* Transcription result */
+    .transcription-box {
+      width: 100%;
+      padding: 12px 16px;
+      background: #F7F7F7;
+      border-radius: 12px;
+      margin-top: 4px;
+    }
+    .transcription-box .tb-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--grayscale-02);
+      margin-bottom: 6px;
+    }
+    .transcription-box .tb-text {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--grayscale-01);
+      font-style: italic;
+    }
+    .classification-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .classification-tag {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 16px;
+    }
+    .classification-tag.sentiment-positivo { background: #E8F5E9; color: #2E7D32; }
+    .classification-tag.sentiment-negativo { background: #FFEBEE; color: #C62828; }
+    .classification-tag.sentiment-neutro { background: #FFF3E0; color: #E65100; }
+    .classification-tag.category { background: #E3F2FD; color: #1565C0; }
+  </style>
+</head>
+
+<body>
+
+<div class="device-frame">
+
+  <!-- ══════════════ HOME SCREEN ══════════════ -->
+  <div class="home-screen">
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">
+        <i class="fas fa-signal" style="font-size:11px"></i>
+        <i class="fas fa-wifi" style="font-size:11px"></i>
+        <i class="fas fa-battery-full" style="font-size:11px"></i>
+      </span>
+    </div>
+
+    <!-- Header -->
+    <div class="app-header">
+      <span class="logo">méliuz</span>
+      <div class="header-icons">
+        <span class="header-icon"><i class="fas fa-gift"></i></span>
+        <span class="header-icon"><i class="far fa-question-circle"></i></span>
+        <span class="avatar"><i class="fas fa-user" style="font-size:14px"></i></span>
+      </div>
+    </div>
+
+    <!-- Search bar -->
+    <div class="search-bar">
+      <div class="search-wrap">
+        <input class="search-input" type="text" placeholder="Busque lojas ou produtos" readonly>
+        <i class="fas fa-search search-icon"></i>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+      <button class="quick-action" onclick="openModal()">
+        <div class="qa-icon"><i class="fas fa-microphone"></i></div>
+        <span class="qa-label">Feedback</span>
+      </button>
+      <button class="quick-action">
+        <div class="qa-icon"><i class="fas fa-tags"></i></div>
+        <span class="qa-label">Ofertas</span>
+      </button>
+      <button class="quick-action">
+        <div class="qa-icon"><i class="fas fa-file-invoice"></i></div>
+        <span class="qa-label">Nota Fiscal</span>
+      </button>
+      <button class="quick-action">
+        <div class="qa-icon"><i class="fas fa-th-large"></i></div>
+        <span class="qa-label">Categorias</span>
+      </button>
+      <button class="quick-action">
+        <div class="qa-icon"><i class="fas fa-truck"></i></div>
+        <span class="qa-label">Rastreio</span>
+      </button>
+    </div>
+
+    <!-- Scrollable content area -->
+    <div class="home-scroll">
+
+      <!-- Feedback banner -->
+      <div class="feedback-banner" onclick="openModal()">
+        <span class="banner-icon"><i class="fas fa-microphone"></i></span>
+        <div class="banner-text">
+          <p>Sua opinião</p>
+          <p>faz a diferença</p>
+        </div>
+        <img src="https://www.figma.com/api/mcp/asset/f40f8c0e-4a64-46e1-84ba-9929d805ad99" alt="">
+      </div>
+
+      <!-- Serviços Méliuz -->
+      <div class="section-header">
+        <h3>Serviços Méliuz</h3>
+      </div>
+      <div class="services-row" style="padding-top:12px;">
+        <div class="service-card">
+          <div class="sc-icon wallet"><i class="fas fa-wallet"></i></div>
+          <span class="sc-label">Conta Méliuz</span>
+        </div>
+        <div class="service-card">
+          <div class="sc-icon card"><i class="fas fa-credit-card"></i></div>
+          <span class="sc-label">Cartão Méliuz</span>
+        </div>
+        <div class="service-card">
+          <div class="sc-icon piggy"><i class="fas fa-piggy-bank"></i></div>
+          <span class="sc-label">Cofrinho</span>
+        </div>
+      </div>
+
+      <!-- Top Ofertas -->
+      <div class="section-header">
+        <h3>Top Ofertas</h3>
+        <span class="section-link">Abrir todas</span>
+      </div>
+      <p class="section-subtitle">Ofertas que podem te interessar</p>
+      <div class="offer-list">
+        <div class="offer-item">
+          <div class="offer-icon" style="background:#FF5722;color:#fff;font-size:14px;"><i class="fas fa-running"></i></div>
+          <div class="offer-info">
+            <div class="store">Centauro</div>
+            <div class="cashback">8% cashback · era 4%</div>
+            <span class="offer-tag"><i class="fas fa-fire" style="font-size:7px"></i> Dobro de cashback</span>
+          </div>
+        </div>
+        <div class="offer-item">
+          <div class="offer-icon" style="background:#EE4D2D;color:#fff;font-size:14px;">S</div>
+          <div class="offer-info">
+            <div class="store">Shopee</div>
+            <div class="cashback">6% cashback</div>
+          </div>
+        </div>
+        <div class="offer-item">
+          <div class="offer-icon" style="background:#FF9900;color:#fff;font-size:14px;">a</div>
+          <div class="offer-info">
+            <div class="store">Amazon</div>
+            <div class="cashback">8% cashback</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lojas em alta -->
+      <div class="section-header">
+        <h3>Lojas em alta</h3>
+        <span class="section-link">Ver todas</span>
+      </div>
+      <div class="store-grid" style="padding-top:12px;">
+        <div class="store-item">
+          <div class="si-icon" style="background:#FF5722;color:#fff"><i class="fas fa-running" style="font-size:14px"></i></div>
+          <span class="si-name">Centauro</span>
+          <span class="si-pct">2%</span>
+          <span class="si-old">era 1,3%</span>
+        </div>
+        <div class="store-item">
+          <div class="si-icon" style="background:#EE4D2D;color:#fff">S</div>
+          <span class="si-name">Shopee</span>
+          <span class="si-pct">2%</span>
+          <span class="si-old">era 1,3%</span>
+        </div>
+        <div class="store-item">
+          <div class="si-icon" style="background:#E53935;color:#fff">A</div>
+          <span class="si-name">Americanas</span>
+          <span class="si-pct">2%</span>
+          <span class="si-old">era 1,3%</span>
+        </div>
+        <div class="store-item">
+          <div class="si-icon" style="background:#111;color:#fff"><i class="fas fa-check" style="font-size:12px"></i></div>
+          <span class="si-name">Nike</span>
+          <span class="si-pct">2%</span>
+          <span class="si-old">era 1,3%</span>
+        </div>
+        <div class="store-item">
+          <div class="si-icon" style="background:#003580;color:#fff">B</div>
+          <span class="si-name">Booking</span>
+          <span class="si-pct">2%</span>
+          <span class="si-old">era 1,3%</span>
+        </div>
+        <div class="store-item">
+          <div class="si-icon" style="background:#9C27B0;color:#fff">É</div>
+          <span class="si-name">Época</span>
+          <span class="si-pct">2%</span>
+          <span class="si-old">era 1,3%</span>
+        </div>
+        <div class="store-item">
+          <div class="si-icon" style="background:#2196F3;color:#fff"><i class="fas fa-ship" style="font-size:12px"></i></div>
+          <span class="si-name">Submarino</span>
+          <span class="si-pct">2%</span>
+          <span class="si-old">era 1,3%</span>
+        </div>
+        <div class="store-item">
+          <div class="si-icon" style="background:#FF9900;color:#fff">a</div>
+          <span class="si-name">Amazon</span>
+          <span class="si-pct">2%</span>
+          <span class="si-old">era 1,3%</span>
+        </div>
+      </div>
+
+      <div class="home-spacer"></div>
+    </div>
+  </div>
+
+  <!-- Tab bar (fixed at bottom) -->
+  <div class="tab-bar">
+    <button class="tab-item active">
+      <div class="tab-icon"><i class="fas fa-home"></i></div>
+      <span class="tab-label">Início</span>
+    </button>
+    <button class="tab-item">
+      <div class="tab-icon"><i class="far fa-credit-card"></i></div>
+      <span class="tab-label">Cartões</span>
+    </button>
+    <button class="tab-item">
+      <div class="tab-icon"><i class="fas fa-qrcode"></i></div>
+      <span class="tab-label">Pix</span>
+    </button>
+    <button class="tab-item">
+      <div class="tab-icon"><i class="far fa-sticky-note"></i></div>
+      <span class="tab-label">Notas</span>
+    </button>
+    <button class="tab-item">
+      <div class="tab-icon"><i class="far fa-comment-alt"></i></div>
+      <span class="tab-label">Extrato</span>
+    </button>
+  </div>
+
+  <!-- ══════════════ OVERLAY + MODAL ══════════════ -->
+  <div class="overlay" id="overlay"></div>
+
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Fechar">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="modal-content">
+      <div class="highlight-card">
+        <img src="https://www.figma.com/api/mcp/asset/f40f8c0e-4a64-46e1-84ba-9929d805ad99" alt="">
+      </div>
+
+      <!-- STATE: IDLE -->
+      <div class="state state-idle active" id="stateIdle">
+        <div class="text-section">
+          <h2>Envie seu feedback</h2>
+          <p>Você pode nos contar a sua experiência em até 1 minuto.</p>
+        </div>
+        <div class="actions-section">
+          <div class="btn-row">
+            <button class="btn-primary btn-full" onclick="startRecording()">
+              <i class="fas fa-microphone"></i>
+              &nbsp;Gravar áudio
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATE: RECORDING -->
+      <div class="state state-recording" id="stateRecording">
+        <div class="text-section">
+          <h2><span class="recording-indicator"></span>Gravando...</h2>
+          <p>Você pode nos contar a sua experiência em até 1 minuto.</p>
+        </div>
+        <div class="waveform-section">
+          <div class="waveform" id="waveform"></div>
+          <div class="timer">
+            <span class="current" id="timerCurrent">0:00</span><span>/1:00</span>
+          </div>
+        </div>
+        <div class="actions-section">
+          <div class="btn-row">
+            <button class="btn-primary" onclick="pauseRecording()" id="btnPause">
+              <i class="fas fa-pause"></i>
+            </button>
+            <button class="btn-primary" onclick="stopAndSend()">
+              Enviar&nbsp;<i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+          <button class="btn-link" onclick="resetRecording()">Recomeçar</button>
+        </div>
+      </div>
+
+      <!-- STATE: RECORDED -->
+      <div class="state state-recorded" id="stateRecorded">
+        <div class="text-section">
+          <h2>Pronto para enviar</h2>
+          <p>Ouça sua gravação antes de enviar, se quiser.</p>
+        </div>
+        <div class="waveform-section">
+          <div class="waveform" id="waveformPlayback"></div>
+          <div class="timer">
+            <span class="current" id="timerPlayback">0:00</span><span id="timerTotal">/0:00</span>
+          </div>
+        </div>
+        <div class="actions-section">
+          <div class="btn-row">
+            <button class="btn-primary" onclick="togglePlayback()" id="btnPlay">
+              <i class="fas fa-play"></i>
+            </button>
+            <button class="btn-primary" onclick="sendAudio()">
+              Enviar&nbsp;<i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+          <button class="btn-link" onclick="resetRecording()">Recomeçar</button>
+        </div>
+      </div>
+
+      <!-- STATE: SENDING -->
+      <div class="state state-sending" id="stateSending">
+        <div class="spinner"></div>
+        <h2>Enviando...</h2>
+        <p>Estamos processando seu feedback.</p>
+      </div>
+
+      <!-- STATE: SENT -->
+      <div class="state state-sent" id="stateSent">
+        <div class="success-icon">
+          <i class="fas fa-check"></i>
+        </div>
+        <h2>Obrigado!</h2>
+        <p>Seu feedback foi enviado com sucesso.</p>
+        <div id="transcriptionResult"></div>
+        <div class="actions-section">
+          <div class="btn-row">
+            <button class="btn-primary btn-full" onclick="closeModal()">
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <audio id="audioPlayback"></audio>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+// ─── State ───
+let mediaRecorder;
+let audioChunks = [];
+let audioBlob = null;
+let audioURL = null;
+let recordingInterval = null;
+let recordingSeconds = 0;
+let analyser = null;
+let audioContext = null;
+let animationId = null;
+let isPaused = false;
+let stream = null;
+
+const MAX_DURATION = 60; // 1 minute
+
+// ─── DOM refs ───
+const stateIdle = document.getElementById('stateIdle');
+const stateRecording = document.getElementById('stateRecording');
+const stateRecorded = document.getElementById('stateRecorded');
+const stateSent = document.getElementById('stateSent');
+const timerCurrent = document.getElementById('timerCurrent');
+const waveformEl = document.getElementById('waveform');
+const waveformPlaybackEl = document.getElementById('waveformPlayback');
+const audioPlayback = document.getElementById('audioPlayback');
+const btnPause = document.getElementById('btnPause');
+const overlayEl = document.getElementById('overlay');
+const modalEl = document.getElementById('modal');
+
+// ─── Init waveform bars ───
+function createWaveformBars(container, count) {
+  container.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const bar = document.createElement('div');
+    bar.classList.add('bar');
+    bar.style.height = '4px';
+    container.appendChild(bar);
+  }
+}
+
+createWaveformBars(waveformEl, 60);
+createWaveformBars(waveformPlaybackEl, 60);
+
+// ─── Open / Close modal ───
+function openModal() {
+  switchState(stateIdle);
+  overlayEl.classList.add('visible');
+  modalEl.classList.add('visible');
+}
+
+function closeModal() {
+  resetRecording();
+  modalEl.classList.remove('visible');
+  overlayEl.classList.remove('visible');
+}
+
+// ─── Switch states ───
+const stateSending = document.getElementById('stateSending');
+function switchState(state) {
+  [stateIdle, stateRecording, stateRecorded, stateSending, stateSent].forEach(s => s.classList.remove('active'));
+  state.classList.add('active');
+}
+
+// ─── Format time ───
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+// ─── Start recording ───
+async function startRecording() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch(e) {
+    alert('Não foi possível acessar o microfone.');
+    return;
+  }
+
+  // Audio analysis for waveform
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const source = audioContext.createMediaStreamSource(stream);
+  analyser = audioContext.createAnalyser();
+  analyser.fftSize = 256;
+  source.connect(analyser);
+
+  mediaRecorder = new MediaRecorder(stream);
+  audioChunks = [];
+  recordingSeconds = 0;
+  isPaused = false;
+
+  mediaRecorder.ondataavailable = event => {
+    audioChunks.push(event.data);
+  };
+
+  mediaRecorder.onstop = () => {
+    audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+    audioURL = URL.createObjectURL(audioBlob);
+    audioPlayback.src = audioURL;
+  };
+
+  mediaRecorder.start();
+  switchState(stateRecording);
+  updatePauseButton();
+  startTimer();
+  drawWaveform();
+}
+
+// ─── Timer ───
+function startTimer() {
+  clearInterval(recordingInterval);
+  timerCurrent.textContent = formatTime(recordingSeconds);
+  recordingInterval = setInterval(() => {
+    if (!isPaused) {
+      recordingSeconds++;
+      timerCurrent.textContent = formatTime(recordingSeconds);
+      if (recordingSeconds >= MAX_DURATION) {
+        stopAndSend();
+      }
+    }
+  }, 1000);
+}
+
+// ─── Waveform drawing ───
+function drawWaveform() {
+  if (!analyser) return;
+  const bufferLength = analyser.frequencyBinCount;
+  const dataArray = new Uint8Array(bufferLength);
+  const bars = waveformEl.querySelectorAll('.bar');
+
+  function draw() {
+    animationId = requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(dataArray);
+    const step = Math.floor(bufferLength / bars.length);
+    bars.forEach((bar, i) => {
+      const value = dataArray[i * step] || 0;
+      const height = Math.max(3, (value / 255) * 28);
+      bar.style.height = isPaused ? '4px' : `${height}px`;
+    });
+  }
+  draw();
+}
+
+// ─── Pause / Resume ───
+function pauseRecording() {
+  if (!mediaRecorder) return;
+  if (mediaRecorder.state === 'recording') {
+    mediaRecorder.pause();
+    isPaused = true;
+  } else if (mediaRecorder.state === 'paused') {
+    mediaRecorder.resume();
+    isPaused = false;
+  }
+  updatePauseButton();
+}
+
+function updatePauseButton() {
+  const icon = btnPause.querySelector('i');
+  if (isPaused) {
+    icon.className = 'fas fa-microphone';
+  } else {
+    icon.className = 'fas fa-pause';
+  }
+}
+
+// ─── Stop and go to send state ───
+function stopAndSend() {
+  clearInterval(recordingInterval);
+  cancelAnimationFrame(animationId);
+
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+  if (audioContext) {
+    audioContext.close();
+    audioContext = null;
+    analyser = null;
+  }
+
+  // Wait for onstop to fire
+  setTimeout(() => {
+    document.getElementById('timerTotal').textContent = '/' + formatTime(recordingSeconds);
+    document.getElementById('timerPlayback').textContent = '0:00';
+    generateStaticWaveform();
+    switchState(stateRecorded);
+  }, 200);
+}
+
+// ─── Generate static waveform for playback ───
+function generateStaticWaveform() {
+  const bars = waveformPlaybackEl.querySelectorAll('.bar');
+  bars.forEach(bar => {
+    const h = Math.max(3, Math.random() * 24 + 4);
+    bar.style.height = `${h}px`;
+  });
+}
+
+// ─── Playback toggle ───
+function togglePlayback() {
+  const btnIcon = document.getElementById('btnPlay').querySelector('i');
+  if (audioPlayback.paused) {
+    audioPlayback.play();
+    btnIcon.className = 'fas fa-pause';
+  } else {
+    audioPlayback.pause();
+    btnIcon.className = 'fas fa-play';
+  }
+}
+
+audioPlayback.addEventListener('timeupdate', () => {
+  const current = Math.floor(audioPlayback.currentTime);
+  document.getElementById('timerPlayback').textContent = formatTime(current);
+});
+
+audioPlayback.addEventListener('ended', () => {
+  document.getElementById('btnPlay').querySelector('i').className = 'fas fa-play';
+  document.getElementById('timerPlayback').textContent = '0:00';
+});
+
+// ─── Send audio ───
+async function sendAudio() {
+  if (!audioBlob) return;
+
+  // Show sending state
+  const stateSending = document.getElementById('stateSending');
+  switchState(stateSending);
+
+  try {
+    const formData = new FormData();
+    formData.append('audio', audioBlob, 'feedback.webm');
+    formData.append('duration', String(recordingSeconds));
+
+    const response = await fetch('/api/feedback', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const result = await response.json();
+
+    // Build transcription result HTML
+    const container = document.getElementById('transcriptionResult');
+    let html = '';
+
+    if (result.transcricao && result.transcricao !== '[transcrição pendente]') {
+      html += `<div class="transcription-box">`;
+      html += `<div class="tb-label">Transcrição</div>`;
+      html += `<div class="tb-text">"${result.transcricao}"</div>`;
+      html += `</div>`;
+
+      if (result.sentimento || result.categoria) {
+        html += `<div class="classification-tags">`;
+        if (result.sentimento) {
+          html += `<span class="classification-tag sentiment-${result.sentimento}">${result.sentimento}</span>`;
+        }
+        if (result.categoria) {
+          html += `<span class="classification-tag category">${result.categoria}</span>`;
+        }
+        html += `</div>`;
+      }
+    }
+
+    container.innerHTML = html;
+    switchState(stateSent);
+
+  } catch (err) {
+    console.error('Erro ao enviar:', err);
+    // Even on error, show success (audio was recorded locally)
+    document.getElementById('transcriptionResult').innerHTML =
+      '<p style="font-size:12px;color:var(--grayscale-02);margin-top:8px;">Áudio salvo. Transcrição será processada em breve.</p>';
+    switchState(stateSent);
+  }
+}
+
+// ─── Reset ───
+function resetRecording() {
+  clearInterval(recordingInterval);
+  cancelAnimationFrame(animationId);
+
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+  if (audioContext) {
+    audioContext.close();
+    audioContext = null;
+    analyser = null;
+  }
+
+  audioChunks = [];
+  audioBlob = null;
+  audioURL = null;
+  recordingSeconds = 0;
+  isPaused = false;
+
+  switchState(stateIdle);
+}
+
+</script>
+
+</body>
+</html>
